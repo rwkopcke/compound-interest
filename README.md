@@ -30,9 +30,14 @@ N/A when the principal is zero, since the factor would be undefined).
 uv add --dev <package>    # add a dev dependency
 uv run ruff format .      # format
 uv run ruff check .       # lint
-uv run mypy               # type-check src and tests
+uv run mypy               # type-check with mypy
+uv check                  # type-check with Astral ty via uv
 uv run pytest             # run the tests
 ```
+
+All checks are required and must pass before development work is
+considered complete. mypy and `uv check` are independent type checks;
+one does not replace the other.
 
 ## Structure
 

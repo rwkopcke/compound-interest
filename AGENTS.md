@@ -5,10 +5,20 @@ This project uses uv for Python environment and dependency management.
 Development tools:
 - pytest for automated testing.
 - ruff for linting and formatting.
-- mypy for type checking.
+- mypy for static type checking.
+- uv check (Astral's ty checker) for a second, independent type check.
 - uv run for project commands.
 
-Type-check with `uv run mypy` (configured to check src and tests).
+Required checks after every change:
+- `uv run ruff format --check .`
+- `uv run ruff check .`
+- `uv run mypy`
+- `uv check`
+- `uv run pytest -q`
+
+All checks must pass. `uv run mypy` and `uv check` are separate
+requirements; one does not replace the other. Report each result
+explicitly and never mark work complete with a failed or unrun check.
 
 ## Multi-Agent Workflow
 
