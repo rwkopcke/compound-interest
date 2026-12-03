@@ -21,7 +21,8 @@ uv run compound-interest
 
 You will be prompted for the principal, annual rate (percent), investment
 period (years), and compounding periods per year (default 12). The tool then
-prints the final amount, total interest earned, and growth factor.
+prints the final amount, total interest earned, and growth factor (shown as
+N/A when the principal is zero, since the factor would be undefined).
 
 ## Development
 
@@ -29,13 +30,14 @@ prints the final amount, total interest earned, and growth factor.
 uv add --dev <package>    # add a dev dependency
 uv run ruff format .      # format
 uv run ruff check .       # lint
+uv run mypy               # type-check src and tests
 uv run pytest             # run the tests
 ```
 
 ## Structure
 
 compound-interest/
-├── pyproject.toml             # metadata, console script, ruff + pytest config
+├── pyproject.toml             # metadata, console script, ruff + mypy + pytest config
 ├── README.md
 ├── src/compound_interest/
 │   ├── __init__.py            # public API: re-exports compound_interest, main

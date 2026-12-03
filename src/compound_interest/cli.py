@@ -1,5 +1,7 @@
 """Command-line interface for the compound interest calculator."""
 
+import math
+
 from .calculator import compound_interest
 
 __all__ = ["main"]
@@ -48,7 +50,13 @@ def main() -> None:
     named results (final amount, interest earned, growth factor).
 
     If the inputs describe an invalid calculation (for example a negative
-    principal), an error is printed and the program exits with status 1.
+    principal, a non-finite value, or a result that overflows), a friendly
+    error is printed and the program exits with status 1.  End-of-file while
+    reading (for example from a closed pipe) exits with status 1; a keyboard
+    interrupt (Ctrl-C) exits with status 130.  Neither prints a traceback.
+
+    Raises:
+        SystemExit: With status 1 or 130 in the cases described above.
     """
     print("=" * 60)
     print("Compound Interest Calculator")
@@ -61,14 +69,25 @@ def main() -> None:
     print("periods per year, and t the time in years.")
     print()
 
-    principal = _prompt_float("Principal (initial investment (e.g. 1_000 for 1,000))")
-    rate_percent = _prompt_float("Annual interest rate, in percent (e.g. 5 for 5%)")
-    years = _prompt_float("Investment period, in years")
-    periods = _prompt_int("Compounding periods per year", default=12)
+    try:
+        principal = _prompt_float("Principal (initial investment, e.g. 1000)")
+        rate_percent = _prompt_float("Annual interest rate, in percent (e.g. 5 for 5%)")
+        years = _prompt_float("Investment period, in years")
+        periods = _prompt_int("Compounding periods per year", default=12)
+    except EOFError:
+        print("\nNo more input available; exiting.")
+        raise SystemExit(1) from None
+    except KeyboardInterrupt:
+        print("\nInterrupted; exiting.")
+        raise SystemExit(130) from None
+
     print()
 
     try:
         final_amount = compound_interest(principal, rate_percent / 100, years, periods)
+    except OverflowError:
+        print("Invalid input: the result is too large to calculate (numeric overflow).")
+        raise SystemExit(1) from None
     except ValueError as error:
         print(f"Invalid input: {error}")
         raise SystemExit(1) from None
@@ -79,4 +98,10 @@ def main() -> None:
     print(f"Final amount:    {final_amount:,.2f}")
     print(f"Interest earned: {interest_earned:,.2f}")
     if principal:
-        print(f"Growth factor:   {final_amount / principal:,.4f}x")
+        growth = final_amount / principal
+        if math.isfinite(growth):
+            print(f"Growth factor:   {growth:,.4f}x")
+        else:
+            print("Growth factor:   too large to display")
+    else:
+        print("Growth factor:   N/A (principal is zero)")
