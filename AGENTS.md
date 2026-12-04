@@ -9,12 +9,18 @@ Development tools:
 - uv check (Astral's ty checker) for a second, independent type check.
 - uv run for project commands.
 
-Required checks after every change:
+Required checks before reporting work complete:
 - `uv run ruff format --check .`
 - `uv run ruff check .`
 - `uv run mypy`
 - `uv check`
 - `uv run pytest -q`
+
+During implementation, run focused checks relevant to the current
+change. Run the full gate before completion and after any correction
+that could invalidate earlier results. Documentation-only changes do
+not require rerunning numerical or functional tests unless they alter
+commands, configuration, or documented behavior that must be verified.
 
 All checks must pass. `uv run mypy` and `uv check` are separate
 requirements; one does not replace the other. Report each result
